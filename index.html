@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111216" />
+    <title>Shaur</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="intro" aria-live="polite">
+      <section class="start-gate" aria-label="Start the birthday surprise">
+        <button class="start-button" type="button" aria-label="Press to start the surprise and sound">
+          <img src="images/press.png" alt="" />
+        </button>
+        <p>Turn your volume up :3</p>
+      </section>
+
+      <div class="speed-lines" aria-hidden="true"></div>
+      <div class="star-field" aria-hidden="true">
+        <img src="images/emb-star.png" alt="" />
+        <img src="images/emb-star.png" alt="" />
+        <img src="images/emb-star.png" alt="" />
+        <img src="images/emb-star.png" alt="" />
+        <img src="images/emb-star.png" alt="" />
+        <img src="images/emb-star.png" alt="" />
+        <img src="images/emb-star.png" alt="" />
+        <img src="images/emb-star.png" alt="" />
+        <img src="images/emb-star.png" alt="" />
+        <img src="images/emb-star.png" alt="" />
+      </div>
+
+      <div class="track-wrap" aria-hidden="true">
+        <div class="tire-track tire-track-top"></div>
+        <div class="tire-track tire-track-bottom"></div>
+      </div>
+
+      <img class="mcqueen" src="images/mcqueen.png" alt="Lightning McQueen racing across the screen" />
+
+      <section class="egg-scene" aria-label="Surprise egg">
+        <p class="egg-label">Crack the egg</p>
+        <button class="egg-button" type="button" aria-label="Tap to crack the egg">
+          <span class="egg-glow" aria-hidden="true"></span>
+          <img class="egg-whole" src="images/egg.png" alt="" />
+          <img class="egg-shell egg-shell-top" src="images/egg.png" alt="" />
+          <img class="egg-shell egg-shell-bottom" src="images/egg.png" alt="" />
+          <span class="cracks" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+        <div class="confetti" aria-hidden="true"></div>
+      </section>
+
+      <section class="reveal" aria-label="Shaur revealed">
+        <div class="reveal-burst" aria-hidden="true"></div>
+        <img src="images/shaur.png" alt="Shaur" />
+        <button class="replay" type="button">Replay</button>
+      </section>
+    </main>
+
+    <audio id="tires-audio" src="audio/tires.mp3" preload="auto" playsinline></audio>
+    <audio id="pop-audio" src="audio/confetti-pop.mp3" preload="auto" playsinline></audio>
+    <audio id="confetti-audio" src="audio/confetti.mp3" preload="auto" playsinline></audio>
+    <audio id="birthday-audio" src="audio/hbd-shaur.m4a" preload="auto" playsinline></audio>
+
+    <script>
+      const intro = document.querySelector('.intro');
+      const startGate = document.querySelector('.start-gate');
+      const startButton = document.querySelector('.start-button');
+      const car = document.querySelector('.mcqueen');
+      const eggButton = document.querySelector('.egg-button');
+      const confetti = document.querySelector('.confetti');
+      const replayButton = document.querySelector('.replay');
+      const tiresAudio = document.querySelector('#tires-audio');
+      const popAudio = document.querySelector('#pop-audio');
+      const confettiAudio = document.querySelector('#confetti-audio');
+      const birthdayAudio = document.querySelector('#birthday-audio');
+      const allAudio = [tiresAudio, popAudio, confettiAudio, birthdayAudio];
+      const colors = ['#ff8fcf', '#f1b6d5', '#8b5438', '#5c321f', '#1a100c', '#f5dfcf'];
+      let timers = [];
+
+      function schedule(callback, delay) {
+        const timer = window.setTimeout(callback, delay);
+        timers.push(timer);
+      }
+
+      function stopAllAudio() {
+        allAudio.forEach((audio) => {
+          audio.pause();
+          audio.currentTime = 0;
+        });
+      }
+
+      function playSound(audio, volume = 1) {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.volume = volume;
+        audio.play().catch(() => {});
+      }
+
+      function unlockAudio(audioList = [popAudio, confettiAudio, birthdayAudio]) {
+        audioList.forEach((audio) => {
+          if (audio.dataset.unlocked === 'true') return;
+          audio.volume = 0;
+          const attempt = audio.play();
+          if (attempt) {
+            attempt.then(() => {
+              window.setTimeout(() => {
+                audio.pause();
+                audio.currentTime = 0;
+                audio.volume = 1;
+                audio.dataset.unlocked = 'true';
+              }, 120);
+            }).catch(() => {});
+          }
+        });
+      }
+
+      function startIntro() {
+        timers.forEach(window.clearTimeout);
+        timers = [];
+        stopAllAudio();
+        intro.classList.remove('is-cracking', 'is-hatched', 'is-egg-ready', 'is-driving');
+        confetti.replaceChildren();
+        void intro.offsetWidth;
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          intro.classList.add('is-egg-ready');
+          return;
+        }
+
+        intro.classList.add('is-driving');
+        playSound(tiresAudio, .85);
+        schedule(() => intro.classList.add('is-egg-ready'), 2750);
+      }
+
+      function makeConfetti() {
+        for (let i = 0; i < 90; i += 1) {
+          const piece = document.createElement('i');
+          const angle = (Math.PI * 2 * i) / 90 + Math.random() * 0.18;
+          const distance = 130 + Math.random() * 230;
+          const x = Math.cos(angle) * distance;
+          const y = Math.sin(angle) * distance;
+
+          piece.style.setProperty('--x', `${x}px`);
+          piece.style.setProperty('--y', `${y}px`);
+          piece.style.setProperty('--r', `${Math.random() * 900 - 450}deg`);
+          piece.style.setProperty('--delay', `${Math.random() * 0.12}s`);
+          piece.style.setProperty('--color', colors[i % colors.length]);
+          confetti.appendChild(piece);
+        }
+      }
+
+      eggButton.addEventListener('click', () => {
+        if (intro.classList.contains('is-cracking') || intro.classList.contains('is-hatched')) return;
+        unlockAudio([confettiAudio, birthdayAudio]);
+        intro.classList.add('is-cracking');
+        playSound(popAudio, .95);
+
+        schedule(() => {
+          makeConfetti();
+          intro.classList.add('is-hatched');
+          playSound(confettiAudio, .9);
+          schedule(() => playSound(birthdayAudio, 1), 350);
+        }, 900);
+      });
+
+      replayButton.addEventListener('click', startIntro);
+      startButton.addEventListener('click', () => {
+        startGate.classList.add('is-hidden');
+        startIntro();
+        unlockAudio();
+      });
+
+      car.addEventListener('error', () => intro.classList.add('is-egg-ready'));
+    </script>
+  </body>
+</html>
