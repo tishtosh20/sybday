@@ -76,6 +76,7 @@ button { font: inherit; }
 }
 
 .is-egg-ready .star-field { opacity: 1; }
+.cake-ready .star-field { opacity: 0; }
 
 .star-field img {
   position: absolute;
@@ -170,7 +171,7 @@ button { font: inherit; }
 .is-driving .track-wrap { animation: tracks-visible 1.55s 1.05s ease-out both; }
 .is-driving .tire-track { animation: tracks-draw 1.55s 1.05s ease-out both; }
 
-.egg-scene, .reveal {
+.egg-scene, .reveal, .cake-scene {
   position: absolute;
   z-index: 10;
   inset: 0;
@@ -274,13 +275,67 @@ button { font: inherit; }
   transition: opacity .2s, transform .2s, visibility 0s .2s;
 }
 
-.reveal img {
+.person-wrap {
   position: relative;
   z-index: 2;
   width: min(92vw, 36rem);
   max-height: 78svh;
+}
+
+.shaur-image {
+  position: relative;
+  width: 100%;
+  max-height: 78svh;
   object-fit: contain;
   filter: drop-shadow(0 2rem 2.5rem rgba(0,0,0,.7));
+}
+
+.nose-button {
+  position: absolute;
+  z-index: 5;
+  left: 47%;
+  top: 51.5%;
+  width: 15%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nose-button::after {
+  content: "";
+  position: absolute;
+  inset: 17%;
+  border: 2px dashed rgba(255,164,207,.8);
+  border-radius: 50%;
+  animation: nose-ring 1.25s ease-in-out infinite alternate;
+}
+.nose-button:focus-visible { outline: .2rem solid #fff; outline-offset: .2rem; }
+
+.nose-hint {
+  position: absolute;
+  z-index: 4;
+  top: max(2rem, 7svh);
+  margin: 0;
+  color: #f6c4dc;
+  font-size: clamp(1rem, 4.5vw, 1.35rem);
+  font-weight: 900;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity .35s ease;
+}
+
+.birthday-finished .nose-button,
+.birthday-finished .nose-hint {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .reveal-burst {
@@ -303,6 +358,117 @@ button { font: inherit; }
   transition: opacity .3s .38s, transform .65s .34s cubic-bezier(.16,1.25,.3,1), visibility 0s .34s;
 }
 .is-hatched .reveal-burst { animation: reveal-burst .9s .3s cubic-bezier(.1,.7,.2,1) both; }
+
+.cake-scene {
+  z-index: 16;
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(.8);
+  transition: opacity .25s ease, transform .5s cubic-bezier(.18,1.2,.32,1), visibility 0s .5s;
+}
+
+.cake-ready .reveal {
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(1.14);
+  transition: opacity .22s, transform .35s, visibility 0s .35s;
+}
+
+.cake-ready .cake-scene {
+  visibility: visible;
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: .18s;
+}
+
+.cake-title {
+  position: fixed;
+  z-index: 4;
+  top: max(1.25rem, 3svh);
+  left: 50%;
+  width: min(92vw, 34rem);
+  margin: 0;
+  color: #f7bfd9;
+  font-size: clamp(1.25rem, 6vw, 2rem);
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.cake-wrap {
+  position: relative;
+  width: min(88vw, 31rem);
+  margin-top: -6svh;
+  animation: cake-arrive .7s .18s cubic-bezier(.18,1.2,.32,1) both;
+}
+.cake-wrap img { display: block; width: 100%; border-radius: 1.5rem; }
+
+.flame-cover {
+  position: absolute;
+  left: 50%;
+  top: 3.1%;
+  width: 12%;
+  height: 9.5%;
+  border-radius: 50%;
+  background: #000;
+  transform: translateX(-50%) scale(.6);
+  opacity: 0;
+  transition: opacity .16s, transform .25s;
+}
+.candle-out .flame-cover { opacity: 1; transform: translateX(-50%) scale(1.15); }
+
+.smoke {
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  width: .35rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  border-left: 2px solid rgba(245,218,228,.72);
+  opacity: 0;
+}
+.candle-out .smoke-one { animation: smoke-rise 1.8s .15s ease-out both; }
+.candle-out .smoke-two { animation: smoke-rise 1.8s .45s ease-out both reverse; }
+
+.cake-controls {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: max(4.5rem, 10svh);
+  width: min(90vw, 28rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.blow-status, .wish-message {
+  margin: 0;
+  color: #f5d9e6;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.mic-button, .tap-fallback {
+  width: min(88vw, 21.5rem);
+  min-height: 2.65rem;
+  margin: 0;
+  padding: .52rem .85rem;
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+  background: #663d2d;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tap-fallback { background: #a64d78; }
+.wish-message { display: none; color: #ff9ed0; font-size: 1.35rem; }
+.candle-out .wish-message { display: block; animation: wish-pop .55s cubic-bezier(.15,1.3,.3,1) both; }
+.candle-out .blow-status { display: none; }
 
 .replay {
   position: absolute;
@@ -347,11 +513,42 @@ button { font: inherit; }
 @keyframes shell-bottom-open { 0% { transform: translate(0,0) rotate(0); } 100% { transform: translate(4.5rem,8rem) rotate(26deg); opacity: 0; } }
 @keyframes confetti-burst { 0% { opacity: 0; transform: translate(0,0) rotate(0) scale(.2); } 12% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x),var(--y)) rotate(var(--r)) scale(1); } }
 @keyframes reveal-burst { 0% { opacity: 0; transform: scale(.08) rotate(0); } 45% { opacity: .95; } 100% { opacity: .26; transform: scale(1.05) rotate(28deg); } }
+@keyframes nose-ring { from { opacity: .35; transform: scale(.8); } to { opacity: .95; transform: scale(1.12); } }
+@keyframes cake-arrive { from { opacity: 0; transform: translateY(5rem) rotate(-4deg) scale(.72); } to { opacity: 1; transform: translateY(0) rotate(0) scale(1); } }
+@keyframes smoke-rise { 0% { opacity: 0; transform: translate(0,1rem) rotate(0); } 18% { opacity: .8; } 100% { opacity: 0; transform: translate(-.9rem,-4rem) rotate(24deg); } }
+@keyframes wish-pop { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .mcqueen { width: 25rem; }
   .track-wrap { height: 9.5rem; }
-  .reveal img { width: 96vw; }
+  .person-wrap { width: 96vw; }
+  .cake-wrap {
+    width: min(72vw, 24rem);
+    margin-top: -12svh;
+  }
+  .cake-title {
+    width: 92vw;
+    font-size: clamp(1rem, 4.7vw, 1.45rem);
+    line-height: 1.15;
+    letter-spacing: .07em;
+  }
+  .cake-controls {
+    bottom: max(6rem, 13svh);
+    width: 88vw;
+    gap: .65rem;
+  }
+  .blow-status {
+    max-width: 20rem;
+    font-size: .9rem;
+    line-height: 1.25;
+  }
+  .mic-button, .tap-fallback {
+    width: min(76vw, 19rem);
+    min-height: 2.45rem;
+    padding: .45rem .75rem;
+    font-size: .84rem;
+    line-height: 1.2;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
